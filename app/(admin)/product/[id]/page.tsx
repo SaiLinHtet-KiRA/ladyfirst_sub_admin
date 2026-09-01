@@ -73,7 +73,18 @@ export default function ProductEditPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await UpdateProduct({ id: Number(id), ...form }).unwrap();
+    await UpdateProduct({
+      id: Number(id),
+      ...form,
+      width_cm: form.width_cm === "" ? null : Number(form.width_cm),
+      height_cm: form.height_cm === "" ? null : Number(form.height_cm),
+      depth_cm: form.depth_cm === "" ? null : Number(form.depth_cm),
+      start_drop_cm: form.start_drop_cm === "" ? null : Number(form.start_drop_cm),
+      top_length: form.top_length === "" ? null : Number(form.top_length),
+      bottom_length: form.bottom_length === "" ? null : Number(form.bottom_length),
+      shoulder: form.shoulder === "" ? null : Number(form.shoulder),
+      sleeve: form.sleeve === "" ? null : Number(form.sleeve),
+    }).unwrap();
     router.push("/product");
   };
 

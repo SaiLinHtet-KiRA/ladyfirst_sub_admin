@@ -27,7 +27,7 @@ export default function Page() {
     page,
     limit: DEFAULT_LIMIT,
     keyword: search,
-    sort_by: sortBy as "" | "a_z" | "z_a" | "low_to_high" | "high_to_low" | "date-asc" | "date-desc",
+    sort_by: sortBy as "a_z" | "z_a" | "low_to_high" | "high_to_low" | "date-asc" | "date-desc",
   });
 
   const products = data?.products ?? [];

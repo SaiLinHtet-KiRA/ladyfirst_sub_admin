@@ -3,7 +3,7 @@
 import { Product } from "@/interface/Product";
 import Image from "next/image";
 import Link from "next/link";
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "@/store/store";
 import { productApiSlice } from "@/store/api/product";
 
 const statusColor: Record<Product["status"], string> = {
@@ -18,7 +18,7 @@ const statusColor: Record<Product["status"], string> = {
 };
 
 export default function ProductCard({ product }: { product: Product }) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const handlePrefetch = () => {
     dispatch(productApiSlice.endpoints.GetProduct.initiate(product.id));
