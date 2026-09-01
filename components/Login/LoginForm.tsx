@@ -1,28 +1,27 @@
 "use client";
 
 import { useLoginMutation } from "@/store/api/auth";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-type LoginResponse = {
-  token: string;
-  user: {
-    id: number;
-    email: string;
-    name: string;
-  };
-};
+import FormInput from "./FormInput";
+import FormError from "./FormError";
+import SubmitButton from "./SubmitButton";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const router = useRouter();
 
-  const [Login, { data, error, isLoading }] = useLoginMutation();
-
-  console.log(data);
+  const [Login, { error, isLoading }] = useLoginMutation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await Login({ email, password }).unwrap();
+    try {
+      await Login({ email, password }).unwrap();
+      router.push("/product");
+    } catch {
+      // error handled by error state
+    }
   };
 
   return (
@@ -39,54 +38,27 @@ export default function LoginForm() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-lg bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm text-red-400">
-              {/* {error */}
-              error
-            </div>
-          )}
+          <FormError error={error} />
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-foreground"
-            >
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              placeholder="admin@ladyfirst.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary/30"
-            />
-          </div>
+          <FormInput
+            id="email"
+            label="Email"
+            type="email"
+            placeholder="admin@ladyfirst.com"
+            value={email}
+            onChange={setEmail}
+          />
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-foreground"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary/30"
-            />
-          </div>
+          <FormInput
+            id="password"
+            label="Password"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={setPassword}
+          />
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-primary text-white hover:bg-primary-dark shadow-lg shadow-primary/20"
-          >
-            {isLoading ? "Signing In..." : "Sign In"}
-          </button>
+          <SubmitButton isLoading={isLoading} />
         </form>
       </div>
     </div>

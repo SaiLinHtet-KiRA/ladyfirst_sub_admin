@@ -1,4 +1,4 @@
-import NavigationTabs from "@/components/Navigation/NavigationTabs";
+import { NavigationTabs } from "@/components/Navigation";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

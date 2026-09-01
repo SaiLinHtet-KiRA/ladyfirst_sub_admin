@@ -1,8 +1,8 @@
 "use client";
 
 import { tabs } from "@/constant/data";
-import Tabs from "../Tabs/Tabs";
-import NavigationFooter from "../Footer/NavigationFooter";
+import { Tabs } from "@/components/Tabs";
+import { NavigationFooter } from "@/components/Footer";
 
 export default function NavigationTabs() {
   return (

@@ -9,9 +9,12 @@ type loginData = {
 export const authApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     Login: builder.mutation<User, loginData>({
-      query: (body) => ({ url: "/api/auth/login/", method: "POST", body }),
-      transformResponse: (baseQueryReturnValue, meta, arg) => {
-        return baseQueryReturnValue;
+      query: (body) => ({ url: "/login/", method: "POST", body }),
+      transformResponse: (baseQueryReturnValue: unknown, _meta, _arg) => {
+        const data = baseQueryReturnValue as User;
+        window.localStorage.setItem("user", JSON.stringify(data));
+        document.cookie = `auth_token=${data.access}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+        return data;
       },
     }),
   }),
