@@ -57,11 +57,11 @@ export default function ProductCard({ product }: { product: Product }) {
 
       <div className="flex items-center gap-2">
         <span className="text-sm font-semibold text-foreground">
-          ${product.second_hand_price}
+          ฿{product.second_hand_price}
         </span>
         {product.original_price !== product.second_hand_price && (
           <span className="text-xs text-muted line-through">
-            ${product.original_price}
+            ฿{product.original_price}
           </span>
         )}
       </div>

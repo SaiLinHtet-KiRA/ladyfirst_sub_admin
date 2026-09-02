@@ -3,6 +3,7 @@
 import { useGetProductsQuery } from "@/store/api/product";
 import { ProductCard, SearchBar, Pagination, SortDropdown, SortOption } from "@/components/Product";
 import { useSearchParams, useRouter } from "next/navigation";
+import Link from "next/link";
 
 const DEFAULT_LIMIT = 20;
 
@@ -47,9 +48,6 @@ export default function Page() {
     <div className="flex-1 p-6 space-y-6 overflow-y-auto">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold text-foreground">Products</h1>
-        <span className="text-sm text-muted">
-          {data?.found_products ?? 0} total
-        </span>
       </div>
 
       <div className="flex items-center gap-3">
@@ -66,6 +64,12 @@ export default function Page() {
           onChange={(v) => updateParam("sort_by", v)}
           placeholder="Sort by"
         />
+        <Link
+          href="/product/new"
+          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
+        >
+          Create Product
+        </Link>
       </div>
 
       {isLoading ? (

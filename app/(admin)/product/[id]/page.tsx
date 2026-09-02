@@ -3,8 +3,13 @@
 import { useParams, useRouter } from "next/navigation";
 import { useGetProductQuery, useUpdateProductMutation } from "@/store/api/product";
 import { useState } from "react";
-import Image from "next/image";
 import { FormInput, SubmitButton } from "@/components/Login";
+import SizeSelector from "@/components/Product/SizeSelector";
+import SelectField from "@/components/Product/SelectField";
+import Section from "@/components/Product/Section";
+import MeasurementInput from "@/components/Product/MeasurementInput";
+import ImageCard from "@/components/Product/ImageCard";
+import AddImageCard from "@/components/Product/AddImageCard";
 
 const statusOptions = [
   "active",
@@ -15,6 +20,15 @@ const statusOptions = [
   "donated",
   "returned",
   "bidding",
+] as const;
+
+const conditionOptions = [
+  "new_with_tags",
+  "like_new",
+  "gently_used",
+  "good",
+  "fair",
+  "worn_vintage",
 ] as const;
 
 const statusColor: Record<string, string> = {
@@ -28,14 +42,7 @@ const statusColor: Record<string, string> = {
   bidding: "bg-cyan-500/20 text-cyan-400",
 };
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-3 p-4 rounded-lg border border-border bg-card">
-      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-      {children}
-    </div>
-  );
-}
+
 
 export default function ProductEditPage() {
   const { id } = useParams<{ id: string }>();
@@ -48,10 +55,9 @@ export default function ProductEditPage() {
     status: product?.status ?? "active",
     original_price: product?.original_price ?? "",
     second_hand_price: product?.second_hand_price ?? "",
-    size: product?.size ?? "",
+    size: product?.size ? [product.size] : [],
     condition: product?.condition ?? "",
     color: product?.color ?? "",
-    quantity: product?.quantity ?? 0,
     width_cm: product?.width_cm ?? "",
     height_cm: product?.height_cm ?? "",
     depth_cm: product?.depth_cm ?? "",
@@ -67,8 +73,24 @@ export default function ProductEditPage() {
     sleeve: product?.sleeve ?? "",
   }));
 
-  const update = (key: string, value: string | number) => {
+  const update = (key: string, value: string | number | string[]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+
+  const handleAddImages = (files: FileList) => {
+    const newFiles = Array.from(files);
+    const newUrls = newFiles.map((file) => URL.createObjectURL(file));
+    setUploadedImages((prev) => [...prev, ...newFiles]);
+    setPreviewUrls((prev) => [...prev, ...newUrls]);
+  };
+
+  const handleRemovePreview = (index: number) => {
+    URL.revokeObjectURL(previewUrls[index]);
+    setUploadedImages((prev) => prev.filter((_, i) => i !== index));
+    setPreviewUrls((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,6 +98,7 @@ export default function ProductEditPage() {
     await UpdateProduct({
       id: Number(id),
       ...form,
+      size: form.size.join(","),
       width_cm: form.width_cm === "" ? null : Number(form.width_cm),
       height_cm: form.height_cm === "" ? null : Number(form.height_cm),
       depth_cm: form.depth_cm === "" ? null : Number(form.depth_cm),
@@ -133,18 +156,13 @@ export default function ProductEditPage() {
                   onChange={(v) => update("title", v)}
                 />
               </div>
-              <div className="space-y-1.5 w-40">
-                <label className="block text-sm font-medium text-foreground">Status</label>
-                <select
-                  value={form.status}
-                  onChange={(e) => update("status", e.target.value)}
-                  className="w-full rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary/30"
-                >
-                  {statusOptions.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
+              <SelectField
+                label="Status"
+                value={form.status}
+                onChange={(v) => update("status", v)}
+                options={statusOptions.map((s) => ({ value: s, label: s }))}
+                className="w-40"
+              />
             </div>
 
             <Section title="Details">
@@ -155,26 +173,17 @@ export default function ProductEditPage() {
                   value={form.color}
                   onChange={(v) => update("color", v)}
                 />
-                <FormInput
-                  id="condition"
+                <SelectField
                   label="Condition"
                   value={form.condition}
                   onChange={(v) => update("condition", v)}
+                  options={conditionOptions.map((c) => ({ value: c, label: c.replace(/_/g, " ") }))}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <FormInput
-                  id="size"
-                  label="Size"
+              <div className="space-y-3">
+                <SizeSelector
                   value={form.size}
                   onChange={(v) => update("size", v)}
-                />
-                <FormInput
-                  id="quantity"
-                  label="Quantity"
-                  type="number"
-                  value={String(form.quantity)}
-                  onChange={(v) => update("quantity", Number(v))}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -204,140 +213,112 @@ export default function ProductEditPage() {
             </div>
           </div>
 
-          <Section title="Measurements">
-            <div className="grid grid-cols-2 gap-3">
-              <FormInput
-                id="width_cm"
-                label="Width (cm)"
-                type="number"
-                value={String(form.width_cm)}
-                onChange={(v) => update("width_cm", v)}
-              />
-              <FormInput
-                id="height_cm"
-                label="Height (cm)"
-                type="number"
-                value={String(form.height_cm)}
-                onChange={(v) => update("height_cm", v)}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <FormInput
-                id="depth_cm"
-                label="Depth (cm)"
-                type="number"
-                value={String(form.depth_cm)}
-                onChange={(v) => update("depth_cm", v)}
-              />
-              <FormInput
-                id="start_drop_cm"
-                label="Start Drop (cm)"
-                type="number"
-                value={String(form.start_drop_cm)}
-                onChange={(v) => update("start_drop_cm", v)}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <FormInput
-                id="chest_bust"
-                label="Chest/Bust"
-                type="number"
-                value={String(form.chest_bust)}
-                onChange={(v) => update("chest_bust", Number(v))}
-              />
-              <FormInput
-                id="waist"
-                label="Waist"
-                type="number"
-                value={String(form.waist)}
-                onChange={(v) => update("waist", Number(v))}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <FormInput
-                id="hip"
-                label="Hip"
-                type="number"
-                value={String(form.hip)}
-                onChange={(v) => update("hip", Number(v))}
-              />
-              <FormInput
-                id="shoulder"
-                label="Shoulder"
-                type="number"
-                value={String(form.shoulder)}
-                onChange={(v) => update("shoulder", v)}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <FormInput
-                id="sleeve"
-                label="Sleeve"
-                type="number"
-                value={String(form.sleeve)}
-                onChange={(v) => update("sleeve", v)}
-              />
-              <FormInput
-                id="inseam"
-                label="Inseam"
-                type="number"
-                value={String(form.inseam)}
-                onChange={(v) => update("inseam", Number(v))}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <FormInput
-                id="foot_size_us"
-                label="Foot Size (US)"
-                type="number"
-                value={String(form.foot_size_us)}
-                onChange={(v) => update("foot_size_us", Number(v))}
-              />
-              <FormInput
-                id="top_length"
-                label="Top Length"
-                type="number"
-                value={String(form.top_length)}
-                onChange={(v) => update("top_length", v)}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <FormInput
-                id="bottom_length"
-                label="Bottom Length"
-                type="number"
-                value={String(form.bottom_length)}
-                onChange={(v) => update("bottom_length", v)}
-              />
-            </div>
+          <Section title="Measurements" className="grid grid-cols-3 gap-4">
+            <MeasurementInput
+              id="width_cm"
+              label="Width (cm)"
+              type="number"
+              value={String(form.width_cm)}
+              onChange={(v) => update("width_cm", v)}
+            />
+            <MeasurementInput
+              id="height_cm"
+              label="Height (cm)"
+              type="number"
+              value={String(form.height_cm)}
+              onChange={(v) => update("height_cm", v)}
+            />
+            <MeasurementInput
+              id="depth_cm"
+              label="Depth (cm)"
+              type="number"
+              value={String(form.depth_cm)}
+              onChange={(v) => update("depth_cm", v)}
+            />
+            <MeasurementInput
+              id="start_drop_cm"
+              label="Start Drop (cm)"
+              type="number"
+              value={String(form.start_drop_cm)}
+              onChange={(v) => update("start_drop_cm", v)}
+            />
+            <MeasurementInput
+              id="chest_bust"
+              label="Chest/Bust"
+              type="number"
+              value={String(form.chest_bust)}
+              onChange={(v) => update("chest_bust", Number(v))}
+            />
+            <MeasurementInput
+              id="waist"
+              label="Waist"
+              type="number"
+              value={String(form.waist)}
+              onChange={(v) => update("waist", Number(v))}
+            />
+            <MeasurementInput
+              id="hip"
+              label="Hip"
+              type="number"
+              value={String(form.hip)}
+              onChange={(v) => update("hip", Number(v))}
+            />
+            <MeasurementInput
+              id="shoulder"
+              label="Shoulder"
+              type="number"
+              value={String(form.shoulder)}
+              onChange={(v) => update("shoulder", v)}
+            />
+            <MeasurementInput
+              id="sleeve"
+              label="Sleeve"
+              type="number"
+              value={String(form.sleeve)}
+              onChange={(v) => update("sleeve", v)}
+            />
+            <MeasurementInput
+              id="inseam"
+              label="Inseam"
+              type="number"
+              value={String(form.inseam)}
+              onChange={(v) => update("inseam", Number(v))}
+            />
+            <MeasurementInput
+              id="foot_size_us"
+              label="Foot Size (US)"
+              type="number"
+              value={String(form.foot_size_us)}
+              onChange={(v) => update("foot_size_us", Number(v))}
+            />
+            <MeasurementInput
+              id="top_length"
+              label="Top Length"
+              type="number"
+              value={String(form.top_length)}
+              onChange={(v) => update("top_length", v)}
+            />
+            <MeasurementInput
+              id="bottom_length"
+              label="Bottom Length"
+              type="number"
+              value={String(form.bottom_length)}
+              onChange={(v) => update("bottom_length", v)}
+            />
           </Section>
         </div>
 
         <div className="space-y-3">
           <h2 className="text-sm font-semibold text-foreground">Images</h2>
-          <div className="relative aspect-video max-w-md rounded-lg overflow-hidden bg-background">
-            {product.images?.[0]?.image ? (
-              <Image
-                src={product.images[0].image}
-                alt={product.title}
-                fill
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex items-center justify-center h-full text-muted text-sm">
-                No Image
-              </div>
-            )}
+          <div className="flex gap-2 overflow-x-auto">
+            {product.images.map((img) => (
+              <ImageCard key={img.id} src={img.image} />
+            ))}
+            {previewUrls.map((url, index) => (
+              <ImageCard key={`preview-${index}`} src={url} onRemove={() => handleRemovePreview(index)} />
+            ))}
+            <AddImageCard onAdd={handleAddImages} />
           </div>
-          {product.images.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto">
-              {product.images.map((img) => (
-                <div key={img.id} className="relative w-16 h-16 rounded-lg overflow-hidden bg-background shrink-0">
-                  <Image src={img.image} alt="" fill className="object-cover" />
-                </div>
-              ))}
-            </div>
-          )}
           <div className="text-xs text-muted">
             Seller: {product.seller_details?.username} | Views: {product.human_view_count}
           </div>

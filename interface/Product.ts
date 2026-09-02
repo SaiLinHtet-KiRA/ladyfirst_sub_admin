@@ -45,7 +45,7 @@ export interface Product {
   is_seller_product: boolean;
 
   size: string;
-  condition: string;
+  condition: condition;
   color: string;
 
   authenticity_document: string | null;
@@ -180,3 +180,41 @@ export interface WarehouseDisplay {
   level: number;
   bin: number;
 }
+export interface Measurement {
+  width_cm: number;
+  height_cm: number;
+  depth_cm: number;
+  start_drop_cm: number;
+  chest_bust: number;
+  waist: number;
+  hip: number;
+  shoulder: number;
+  sleeve: number;
+  inseam: number;
+  foot_size_us: number;
+  top_length: number;
+  bottom_length: number;
+}
+export interface ProductForm extends Measurement {
+  seller_id: number;
+  title: string;
+  description: string;
+  size: "S" | "M" | "L" | "XL" | "XLL" | "Custom";
+  color: string;
+  condition: condition;
+  category: number;
+  second_hand_price: string;
+  original_price: string;
+  use_seller_measurements: boolean;
+  tag_names: number[];
+  uploaded_images: File[];
+  delete_image_ids: number[];
+}
+
+export type condition =
+  | "new_with_tags"
+  | "like_new"
+  | "gently_used"
+  | "good"
+  | "fair"
+  | "worn_vintage";
